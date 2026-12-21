@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المبرمج مرتضى</title>
+<meta name="description" content="Train real recommender models in your browser: matrix factorization, item-item collaborative filtering, popularity baseline, honest holdout evaluation. By Programmer Mortada.">
+<style>
+:root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b3d9;--acc:#ff4d5e;--acc2:#ffb347;--acc3:#38e1c6;--acc4:#7c8cff;--good:#3ddc84;--bad:#ff6b6b;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#2a1a5e 0,transparent 60%),radial-gradient(900px 500px at 0% 110%,#063b3a 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;overflow-x:hidden}
+a{color:var(--acc3)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:0 0 auto;animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+h1{font-size:clamp(22px,4.4vw,36px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin-top:4px;max-width:640px;line-height:1.7}
+.badge{display:inline-block;padding:3px 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--acc2);background:var(--card)}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:10px 18px;border-radius:12px;font-size:14px;font-weight:700;transition:transform .18s,background .18s,box-shadow .18s;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#c40f27,#d84315);border:none;color:#fff}
+.btn.teal{background:linear-gradient(135deg,#0e9f8a,var(--acc3));border:none;color:#04231d}
+.btn svg{width:18px;height:18px;flex:0 0 auto}
+.btn:hover svg{animation:wiggle .5s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg) scale(1.15)}70%{transform:rotate(10deg)}}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kpi{text-align:center;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -30% -70% -30%;height:90px;background:radial-gradient(closest-side,var(--glow,rgba(255,77,94,.35)),transparent);pointer-events:none}
+.kpi .ic{width:34px;height:34px;margin:0 auto 6px}
+.kpi b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:13px}
+h2{font-size:20px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+h2 svg{width:24px;height:24px;flex:0 0 auto}
+.hint{color:var(--mut);font-size:13px;line-height:1.8;margin-bottom:12px}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-bottom:16px}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc4);outline-offset:1px}
+textarea{min-height:96px;resize:vertical;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:120px}
+.row .btn{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{color:var(--acc2)}
+tr{transition:background .2s}tbody tr:hover{background:rgba(255,255,255,.05)}
+.best{color:var(--good);font-weight:800}
+.bar-row{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.bar-track{height:16px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .9s cubic-bezier(.2,.9,.25,1)}
+canvas.chart{width:100%;height:190px;display:block}
+.rec{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:14px;margin:9px 0;background:rgba(0,0,0,.22);animation:rise .5s ease both}
+.rec .rank{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.rec .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.rec .score{font-weight:900;color:var(--acc2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stars{color:var(--acc2);letter-spacing:2px;font-size:13px}
+.log{max-height:170px;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.9;font-family:Consolas,monospace}
+.log b{color:var(--acc3)}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;font-size:14px;line-height:1.9}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:rgba(56,225,198,.14);color:var(--acc3);font-size:12px;margin-inline-end:6px}
+footer{text-align:center;color:var(--mut);font-size:14px;line-height:2.1;padding:26px 10px 6px;border-top:1px solid var(--line);margin-top:8px}
+footer a{font-weight:700;text-decoration:none}
+footer a:hover{text-decoration:underline}
+/* Sabouna assistant */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ff9aa4,#ff2e44 55%,#c40f27);box-shadow:0 12px 32px rgba(255,46,68,.45);animation:bob 3.2s ease-in-out infinite;transition:transform .2s}
+#sabBtn:hover{animation-play-state:paused;transform:scale(1.08)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:15px}.eye.r{inset-inline-end:15px}
+.pupil{position:absolute;width:6.5px;height:8.5px;background:#1a0b10;border-radius:50%;left:3.2px;top:4.2px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:61;background:rgba(13,18,44,.97);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);transform-origin:bottom inline-end;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),opacity .22s}
+#sabPanel[hidden]{display:none}
+#sabPanel.open{animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pop{from{transform:scale(.7) translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sab-head{padding:14px 16px;background:linear-gradient(135deg,rgba(255,46,68,.28),rgba(255,179,71,.16));display:flex;justify-content:space-between;align-items:center}
+.sab-head b{font-size:16px}
+.sab-head button{background:none;border:none;color:var(--txt);font-size:20px;cursor:pointer;padding:10px 14px;min-width:44px;min-height:44px}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:180px}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,255,255,.09);align-self:flex-start;border-end-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,var(--acc),#ff7a45);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.msg.typing{color:var(--mut)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:99px;padding:10px 14px;font-size:12.5px;min-height:40px;transition:transform .15s,background .15s}
+.chip:hover{transform:translateY(-2px);background:var(--card2)}
+.sab-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sab-in input{flex:1}
+@media(max-width:560px){.bar-row{grid-template-columns:96px 1fr 56px}.kpi b{font-size:24px}}
+h2 svg,.kpi .ic{transition:transform .25s}
+.card:hover h2 svg,.card:active h2 svg,.kpi:hover .ic,.kpi:active .ic{transform:rotate(-8deg) scale(1.18)}
+.btn:active svg{animation:wiggle .5s ease}
+:focus-visible{outline:3px solid var(--acc3);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="35%" cy="30%"><stop offset="0%" stop-color="#ff9aa4"/><stop offset="55%" stop-color="#ff2e44"/><stop offset="100%" stop-color="#c40f27"/></radialGradient></defs><circle cx="50" cy="50" r="44" fill="url(#lg)"/><ellipse cx="36" cy="44" rx="8" ry="11" fill="#fff"/><ellipse cx="64" cy="44" rx="8" ry="11" fill="#fff"/><circle cx="38" cy="47" r="4" fill="#1a0b10"/><circle cx="66" cy="47" r="4" fill="#1a0b10"/><path d="M34 68 Q50 80 66 68" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <span class="badge" data-i="field">هندسة ذكاء اصطناعي</span> <span class="badge" id="srcBadge"></span>
+      <h1 data-i="title">مختبر أنظمة التوصية الذكية</h1>
+      <p class="sub" data-i="subtitle">درّب نماذج توصية حقيقية في متصفحك: تحليل مصفوفات (Matrix Factorization) وتصفية تعاونية بين العناصر، مع تقييم صادق على بيانات محتجزة — مثل أنظمة Netflix وSpotify، بالعربية.</p>
+    </div>
+  </div>
+  <button class="btn" id="langBtn" aria-label="Language">🌐 English</button>
+</header>
+
+<!-- Dashboard -->
+<section class="grid kpis" id="kpis" aria-label="dashboard"></section>
+
+<div class="grid cols">
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-i="dataH">البيانات</span></h2>
+    <p class="hint" data-i="dataHint">حمّل عينة أفلام جاهزة للتجربة، أو الصق/ارفع CSV بصيغة user_id,item_id,rating (واختيارياً item_title). كل الحساب محلي في متصفحك؛ لا تُرسل بياناتك لأي خادم.</p>
+    <div class="row">
+      <button class="btn teal" id="sampleBtn"></button>
+      <button class="btn" id="clearBtn"></button>
+    </div>
+    <label for="csvText" data-i="pasteL">لصق CSV</label>
+    <textarea id="csvText" placeholder="user_id,item_id,rating,item_title&#10;u1,m1,5,Star Voyage&#10;u1,m2,3,City Nights&#10;u2,m1,4,Star Voyage"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="loadCsvBtn"></button>
+      <label class="btn" id="uploadLabel" tabindex="0" role="button" style="flex:0 0 auto;cursor:pointer;margin:0"><span data-i="uploadL">رفع ملف CSV</span><input type="file" id="csvFile" accept=".csv,.txt" hidden></label>
+    </div>
+    <h2 style="margin-top:22px"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span data-i="addH">أضف تقييماً بنفسك</span></h2>
+    <div class="row">
+      <div><label for="addUser" data-i="userL">المستخدم</label><input id="addUser" placeholder="u25"></div>
+      <div><label for="addItem" data-i="itemL">العنصر</label><input id="addItem" placeholder="m3"></div>
+      <div><label for="addRating" data-i="ratingL">التقييم 1–5</label><select id="addRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <button class="btn" id="addBtn"></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#7c8cff" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="distH">توزيع التقييمات</span></h2>
+    <p class="hint" data-i="distHint">عدد التقييمات لكل درجة، محسوب من بياناتك الحالية.</p>
+    <canvas class="chart" id="distChart" width="640" height="380" role="img" aria-label="Rating distribution chart"></canvas>
+    <h2 style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d5e" stroke-width="2"><path d="M3 17l5-6 4 3 6-8 3 4"/></svg><span data-i="lossH">منحنى تدريب تحليل المصفوفات</span></h2>
+    <p class="hint" data-i="lossHint">خطأ RMSE على بيانات التدريب في كل دورة (epoch) للنموذج النهائي المدرّب على كل البيانات.</p>
+    <canvas class="chart" id="lossChart" width="640" height="380" role="img" aria-label="Training loss chart"></canvas>
+  </section>
+</div>
+
+<section class="card" style="margin-bottom:16px">
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span data-i="trainH">التدريب والتقييم الصادق</span></h2>
+  <p class="hint" data-i="trainHint">نقسم البيانات 80/20 ببذرة ثابتة: النماذج تتدرّب على 80% وتُقاس على 20% لم ترها (RMSE/MAE ودقة Precision@5). ثم يُدرَّب نموذج نهائي على كل البيانات لتوليد التوصيات. لا أرقام مزيّفة: كل قيمة محسوبة من بياناتك.</p>
+  <div class="row">
+    <div><label for="pFactors" data-i="factorsL">العوامل الكامنة (factors)</label><input type="number" id="pFactors" value="12" min="2" max="64"></div>
+    <div><label for="pEpochs" data-i="epochsL">الدورات (epochs)</label><input type="number" id="pEpochs" value="60" min="5" max="500"></div>
+    <div><label for="pLr" data-i="lrL">معدل التعلم</label><input type="number" id="pLr" value="0.01" min="0.001" max="0.2" step="0.001"></div>
+    <div><label for="pReg" data-i="regL">التنظيم (regularization)</label><input type="number" id="pReg" value="0.02" min="0" max="1" step="0.005"></div>
+    <button class="btn primary" id="trainBtn"></button>
+  </div>
+  <div id="evalBox" style="margin-top:16px" aria-live="polite"></div>
+</section>
+
+<div class="grid cols">
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d5e" stroke-width="2"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg><span data-i="recH">توصيات لمستخدم</span></h2>
+    <p class="hint" data-i="recHint">اختر مستخدماً ونموذجاً: نتنبأ بتقييمه لكل عنصر لم يقيّمه ونعرض الأعلى. المستخدم الجديد بلا تقييمات = مشكلة البداية الباردة، ونقولها بصراحة ونعرض الأكثر شعبية بدل التزييف.</p>
+    <div class="row">
+      <div><label for="recUser" data-i="userL2">المستخدم</label><select id="recUser"></select></div>
+      <div><label for="recModel" data-i="modelL">النموذج</label><select id="recModel">
+        <option value="mf">Matrix Factorization</option>
+        <option value="cf">Item-Item CF</option>
+        <option value="pop">Popularity</option>
+      </select></div>
+      <div><label for="recTop" data-i="topL">عدد التوصيات</label><input type="number" id="recTop" value="5" min="1" max="20"></div>
+      <button class="btn teal" id="recBtn"></button>
+    </div>
+    <div id="recBox" style="margin-top:12px" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span data-i="exportH">التصدير وسجل الأحداث</span></h2>
+    <p class="hint" data-i="exportHint">صدّر بياناتك أو النموذج المدرّب (عوامل كامنة وانحيازات) أو آخر توصيات، بصيغ حقيقية قابلة للاستخدام.</p>
+    <div class="row">
+      <button class="btn" id="expDataBtn"></button>
+      <button class="btn" id="expModelBtn"></button>
+      <button class="btn" id="expRecBtn"></button>
+    </div>
+    <label data-i="logL">سجل الأحداث</label>
+    <div class="log" id="eventLog"></div>
+  </section>
+</div>
+
+<footer id="contact"></footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div class="sab-head"><b>🔴 <span data-i="sabName">صابونة AI</span></b><button id="sabClose" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="chips" id="sabChips"></div>
+  <div class="sab-in"><input id="sabInput" autocomplete="off"><button class="btn primary" id="sabSend"></button></div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="ar";
+const T={
+ar:{field:"هندسة ذكاء اصطناعي",title:"مختبر أنظمة التوصية الذكية",subtitle:"درّب نماذج توصية حقيقية في متصفحك: تحليل مصفوفات (Matrix Factorization) وتصفية تعاونية بين العناصر، مع تقييم صادق على بيانات محتجزة — مثل أنظمة Netflix وSpotify، بالعربية.",
+dataH:"البيانات",dataHint:"حمّل عينة أفلام جاهزة للتجربة، أو الصق/ارفع CSV بصيغة user_id,item_id,rating (واختيارياً item_title). كل الحساب محلي في متصفحك؛ لا تُرسل بياناتك لأي خادم.",pasteL:"لصق CSV",uploadL:"رفع ملف CSV",
+addH:"أضف تقييماً بنفسك",userL:"المستخدم",itemL:"العنصر",ratingL:"التقييم 1–5",
+distH:"توزيع التقييمات",distHint:"عدد التقييمات لكل درجة (الكسور تُقرَّب لأقرب نجمة)، محسوب من بياناتك الحالية.",
+lossH:"منحنى تدريب تحليل المصفوفات",lossHint:"خطأ RMSE على بيانات التدريب في كل دورة (epoch) للنموذج النهائي المدرّب على كل البيانات.",
+trainH:"التدريب والتقييم الصادق",trainHint:"نقسم البيانات 80/20 ببذرة ثابتة: النماذج تتدرّب على 80% وتُقاس على 20% لم ترها (RMSE/MAE ودقة Precision@5). ثم يُدرَّب نموذج نهائي على كل البيانات لتوليد التوصيات. لا أرقام مزيّفة: كل قيمة محسوبة من بياناتك.",
+factorsL:"العوامل الكامنة (factors)",epochsL:"الدورات (epochs)",lrL:"معدل التعلم",regL:"التنظيم (regularization)",
+recH:"توصيات لمستخدم",recHint:"اختر مستخدماً ونموذجاً: نتنبأ بتقييمه لكل عنصر لم يقيّمه ونعرض الأعلى. المستخدم الجديد بلا تقييمات = مشكلة البداية الباردة، ونقولها بصراحة ونعرض الأكثر شعبية بدل التزييف.",
+userL2:"المستخدم",modelL:"النموذج",topL:"عدد التوصيات",exportH:"التصدير وسجل الأحداث",exportHint:"صدّر بياناتك أو النموذج المدرّب (عوامل كامنة وانحيازات) أو آخر توصيات، بصيغ حقيقية قابلة للاستخدام.",logL:"سجل الأحداث",sabName:"صابونة AI",
+sample:"تحميل عينة أفلام",clear:"مسح البيانات",loadCsv:"تحميل CSV الملصق",add:"إضافة",train:"درّب وقارن النماذج",recommend:"اعرض التوصيات",
+expData:"تصدير البيانات CSV",expModel:"تصدير النموذج JSON",expRec:"تصدير التوصيات CSV",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو بياناتك…",
+kUsers:"مستخدم",kItems:"عنصر",kRatings:"تقييم",kMean:"متوسط التقييم",kSparse:"تفرّق المصفوفة",kBest:"أفضل RMSE (اختبار)",
+noData:"لا توجد بيانات بعد. حمّل العينة أو الصق CSV لتبدأ.",noTrain:"لم يُدرَّب أي نموذج بعد. اضغط «درّب وقارن النماذج».",
+needData:"تحتاج بيانات أولاً: حمّل العينة أو CSV.",needMore:"تحتاج 10 تقييمات على الأقل لتقسيم تدريب/اختبار صادق.",
+model:"النموذج",rmse:"RMSE",mae:"MAE",prec:"Precision@5",rec5:"Recall@5",
+mMean:"متوسط عام (خط أساس)",mPop:"الشعبية (متوسط عنصر مُنكمش)",mCF:"تصفية تعاونية بين العناصر",mMF:"تحليل المصفوفات SGD",
+evalNote:(tr,te)=>`قُسّمت البيانات إلى ${tr} تدريباً و${te} اختباراً محتجَزاً. الأقل RMSE/MAE هو الأفضل؛ Precision@5 تعني نسبة التوصيات الخمس الأولى التي كانت فعلاً ضمن ما أحبّه المستخدم (≥4) في الاختبار.`,
+cold:"هذا المستخدم بلا تقييمات (بداية باردة): لا توجد إشارة شخصية، لذا نعرض الأكثر شعبية بصراحة بدل ادّعاء تخصيص.",
+predicted:"تقييم متوقّع",because:(n)=>`لأنك قيّمت ${n} عنصراً مشابهاً`,rated:"قيّم",itemsWord:"عنصراً",
+logSample:n=>`حُمّلت عينة أفلام تجريبية: ${n} تقييماً`,logCsv:(n,bad)=>`قُرئ CSV: ${n} تقييماً صالحاً، وتُجوهل ${bad} سطراً غير صالح`,
+logAdd:(u,i,r)=>`أُضيف تقييم ${u} ← ${i} = ${r}`,logTrain:(m,v)=>`اكتمل التدريب والتقييم. الأفضل: ${m} بـ RMSE=${v}`,
+logRec:(u,n)=>`وُلّدت ${n} توصية للمستخدم ${u}`,logClear:"مُسحت كل البيانات والنماذج",logExport:f=>`صُدّر ملف ${f}`,
+noRecYet:"لا توصيات بعد لتصديرها.",noModelYet:"درّب النموذج أولاً قبل تصديره.",
+srcSample:"بيانات عيّنة تجريبية",srcUser:"بياناتك أنت",pressRec:"النموذج مدرّب. اختر مستخدماً واضغط «اعرض التوصيات».",
+ratedAll:"هذا المستخدم قيّم كل العناصر المتاحة، فلا توجد عناصر جديدة للتوصية بها.",
+emptyAdd:"أدخل اسم المستخدم والعنصر أولاً.",csvNone:"لم يُعثر على أي تقييم صالح في CSV، فبقيت البيانات السابقة كما هي.",
+fileBig:"الملف أكبر من 5MB؛ قسّمه أو قلّل الصفوف.",fileErr:"تعذّرت قراءة الملف.",
+rankNote:(u,cap)=>cap?` التقييم الترتيبي على ${u} مستخدماً كحد أقصى ومجموعة مرشحين محدودة (الأكثر شعبية + المحبوبة) لحماية الأداء مع الكتالوجات الكبيرة.`:"",
+fallbackNote:" عند غياب مستخدم/عنصر عن جزء التدريب تسقط النماذج إلى الشعبية/المتوسط بصراحة.",
+adapted:(e)=>`خُفّضت الدورات إلى ${e} لحماية الأداء مع حجم بياناتك.`,
+contact:`<b>المبرمج مرتضى / Programmer Mortada</b><br>إنستغرام: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · هاتف: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`},
+en:{field:"AI Engineering",title:"AI Recommender System Lab",subtitle:"Train real recommender models in your browser: matrix factorization and item-item collaborative filtering, with honest holdout evaluation — like Netflix and Spotify systems, in Arabic and English.",
+dataH:"Data",dataHint:"Load the sample movie ratings, or paste/upload a CSV with user_id,item_id,rating (optional item_title). Everything is computed locally in your browser; your data is never sent to a server.",pasteL:"Paste CSV",uploadL:"Upload CSV file",
+addH:"Add your own rating",userL:"User",itemL:"Item",ratingL:"Rating 1–5",
+distH:"Rating distribution",distHint:"Count of ratings per score (fractions rounded to the nearest star), computed from your current data.",
+lossH:"Matrix factorization training curve",lossHint:"Training RMSE per epoch for the final model trained on all data.",
+trainH:"Training & honest evaluation",trainHint:"We split data 80/20 with a fixed seed: models train on 80% and are measured on a held-out 20% they never saw (RMSE/MAE and Precision@5). A final model is then trained on all data for recommendations. No fake numbers: every value is computed from your data.",
+factorsL:"Latent factors",epochsL:"Epochs",lrL:"Learning rate",regL:"Regularization",
+recH:"Recommendations for a user",recHint:"Pick a user and a model: we predict their rating for every unrated item and show the top ones. A brand-new user with no ratings is the cold-start problem — we say so honestly and show popularity instead of faking personalization.",
+userL2:"User",modelL:"Model",topL:"How many",exportH:"Export & event log",exportHint:"Export your data, the trained model (latent factors and biases), or the latest recommendations in real usable formats.",logL:"Event log",sabName:"Sabouna AI",
+sample:"Load sample movies",clear:"Clear data",loadCsv:"Load pasted CSV",add:"Add",train:"Train & compare models",recommend:"Show recommendations",
+expData:"Export data CSV",expModel:"Export model JSON",expRec:"Export recommendations CSV",send:"Send",askPh:"Ask Sabouna about the project or your data…",
+kUsers:"Users",kItems:"Items",kRatings:"Ratings",kMean:"Mean rating",kSparse:"Matrix sparsity",kBest:"Best test RMSE",
+noData:"No data yet. Load the sample or paste a CSV to start.",noTrain:"No model trained yet. Press “Train & compare models”.",
+needData:"You need data first: load the sample or a CSV.",needMore:"You need at least 10 ratings for an honest train/test split.",
+model:"Model",rmse:"RMSE",mae:"MAE",prec:"Precision@5",rec5:"Recall@5",
+mMean:"Global mean (baseline)",mPop:"Popularity (shrunk item mean)",mCF:"Item-item collaborative filtering",mMF:"Matrix factorization (SGD)",
+evalNote:(tr,te)=>`Data split into ${tr} train and ${te} held-out test ratings. Lower RMSE/MAE is better; Precision@5 is the share of the top-5 recommendations that the user truly liked (≥4) in the test set.`,
+cold:"This user has no ratings (cold start): there is no personal signal, so we honestly show the most popular items instead of pretending to personalize.",
+predicted:"Predicted rating",because:n=>`because you rated ${n} similar item(s)`,rated:"rated",itemsWord:"items",
+logSample:n=>`Loaded sample movie ratings: ${n} ratings`,logCsv:(n,bad)=>`Parsed CSV: ${n} valid ratings, ignored ${bad} invalid lines`,
+logAdd:(u,i,r)=>`Added rating ${u} → ${i} = ${r}`,logTrain:(m,v)=>`Training and evaluation finished. Best: ${m} with RMSE=${v}`,
+logRec:(u,n)=>`Generated ${n} recommendations for user ${u}`,logClear:"Cleared all data and models",logExport:f=>`Exported ${f}`,
+noRecYet:"No recommendations to export yet.",noModelYet:"Train the model before exporting it.",
+srcSample:"Sample demo data",srcUser:"Your own data",pressRec:"Model trained. Pick a user and press “Show recommendations”.",
+ratedAll:"This user has rated every available item, so there is nothing new to recommend.",
+emptyAdd:"Enter a user and an item first.",csvNone:"No valid ratings found in the CSV, so the previous data was kept.",
+fileBig:"File is larger than 5MB; split it or reduce rows.",fileErr:"Could not read the file.",
+rankNote:(u,cap)=>cap?` Ranking metrics use at most ${u} users and a capped candidate pool (most popular + liked) to protect performance on large catalogs.`:"",
+fallbackNote:" When a user/item is absent from the train split, models honestly fall back to popularity/mean.",
+adapted:(e)=>`Epochs reduced to ${e} to protect performance with your data size.`,
+contact:`<b>Programmer Mortada / المبرمج مرتضى</b><br>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · Phone: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`}
+};
+const t=()=>T[lang];
+/* ===== State ===== */
+let ratings=[], titles=Object.create(null), evalResults=null, finalMF=null, finalCF=null, popStats=null, lastRecs=[], lossCurve=[], dataSource="sample", lastParams=null;
+const dict=()=>Object.create(null);
+function invalidate(){evalResults=null;finalMF=null;finalCF=null;popStats=null;lastRecs=[];lossCurve=[]}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(v,d=3)=>v==null||!isFinite(v)?"—":Number(v).toFixed(d);
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function log(msg){const el=$("#eventLog");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB");el.innerHTML=`<div><b>${time}</b> ${esc(msg)}</div>`+el.innerHTML}
+function users(){return[...new Set(ratings.map(r=>r.u))].sort()}
+function items(){return[...new Set(ratings.map(r=>r.i))].sort()}
+function meanOf(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:0}
+
+/* ===== Sample data (clearly a sample catalog to try the tool) ===== */
+function sampleData(){
+  const catalog=[["m1","Star Voyage","sci"],["m2","Galaxy Drift","sci"],["m3","Robot Heart","sci"],["m4","City Nights","crime"],["m5","The Last Witness","crime"],["m6","Shadow Alley","crime"],["m7","Laugh Track","comedy"],["m8","Office Chaos","comedy"],["m9","Summer Wedding","comedy"],["m10","Desert Storm","action"],["m11","Iron Pursuit","action"],["m12","Night Strike","action"],["m13","Quiet River","drama"],["m14","Letters Home","drama"],["m15","The Old House","drama"],["m16","Deep Sea","doc"],["m17","Wild Peaks","doc"],["m18","Space Station","doc"]];
+  const genres=["sci","crime","comedy","action","drama","doc"];
+  const rnd=mulberry(42);const out=[];titles=dict();
+  catalog.forEach(c=>titles[c[0]]=c[1]);
+  for(let u=1;u<=28;u++){
+    const fav=genres[u%6], fav2=genres[(u+2)%6];
+    catalog.forEach(([id,,g])=>{
+      if(rnd()<0.38)return;
+      let base=g===fav?4.6:g===fav2?3.9:2.4;
+      let r=Math.round(clamp(base+(rnd()-0.5)*1.6,1,5));
+      out.push({u:"u"+u,i:id,r});
+    });
+  }
+  return out;
+}
+/* ===== CSV ===== */
+function splitCSVLine(line){
+  const out=[];let cur="",q=false;
+  for(let k=0;k<line.length;k++){const c=line[k];
+    if(q){if(c==='"'){if(line[k+1]==='"'){cur+='"';k++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===","){out.push(cur);cur=""}
+    else cur+=c}
+  out.push(cur);return out.map(x=>x.trim());
+}
+function parseCSV(text){
+  const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!lines.length)return{rows:[],bad:0,newTitles:dict()};
+  let start=0,cols={u:0,i:1,r:2,title:3};
+  const head=splitCSVLine(lines[0]).map(x=>x.toLowerCase());
+  const ui=head.findIndex(h=>["user_id","user","uid","user id"].includes(h));
+  const ii=head.findIndex(h=>["item_id","item","iid","item id","movie_id"].includes(h));
+  const ri=head.findIndex(h=>["rating","rate","score","stars"].includes(h));
+  if(ui>=0&&ii>=0&&ri>=0){start=1;cols={u:ui,i:ii,r:ri,
+    title:head.findIndex(h=>["item_title","title","name","movie_title"].includes(h))}}
+  const seen=new Map(),newTitles=dict();let bad=0;
+  for(let k=start;k<lines.length;k++){
+    const parts=splitCSVLine(lines[k]);
+    if(parts.length<=Math.max(cols.u,cols.i,cols.r)){bad++;continue}
+    const u=parts[cols.u],i=parts[cols.i],rs=parts[cols.r];
+    if(!u||!i||!/^\d+(\.\d+)?$/.test(rs)){bad++;continue}
+    const r=parseFloat(rs);
+    if(r<1||r>5){bad++;continue}
+    if(cols.title>=0&&parts[cols.title])newTitles[i]=parts[cols.title];
+    seen.set(JSON.stringify([u,i]),{u,i,r});
+  }
+  return{rows:[...seen.values()],bad,newTitles};
+}
+/* ===== Models ===== */
+function buildPop(train){
+  const g=meanOf(train.map(r=>r.r));const sums=dict(),cnts=dict();
+  train.forEach(r=>{sums[r.i]=(sums[r.i]||0)+r.r;cnts[r.i]=(cnts[r.i]||0)+1});
+  const m=5;const itemMean=dict();
+  Object.keys(sums).forEach(i=>itemMean[i]=(sums[i]+m*g)/(cnts[i]+m));
+  return{globalMean:g,itemMean,counts:cnts,predict:(u,i)=>clamp(itemMean[i]??g,1,5)};
+}
+function buildCF(train){
+  const byUser=dict(),byItem=dict(),userSum=dict(),userCnt=dict();
+  train.forEach(r=>{(byUser[r.u]??=dict())[r.i]=r.r;(byItem[r.i]??=dict())[r.u]=r.r;
+    userSum[r.u]=(userSum[r.u]||0)+r.r;userCnt[r.u]=(userCnt[r.u]||0)+1});
+  const userMean=dict();Object.keys(userSum).forEach(u=>userMean[u]=userSum[u]/userCnt[u]);
+  const pop=buildPop(train);let simCache=dict(),cacheN=0;
+  function sim(a,b){
+    const key=JSON.stringify(a<b?[a,b]:[b,a]);
+    if(key in simCache)return simCache[key];
+    const A=byItem[a]||{},B=byItem[b]||{};
+    const small=Object.keys(A).length<Object.keys(B).length?A:B;
+    let num=0,da=0,db=0,n=0;
+    for(const u in small){if(u in A&&u in B){const x=A[u]-userMean[u],y=B[u]-userMean[u];
+      num+=x*y;da+=x*x;db+=y*y;n++}}
+    let sv=(da&&db&&n>=2)?num/Math.sqrt(da*db):0;
+    sv*=Math.min(n,10)/10;
+    if(cacheN>200000){simCache=dict();cacheN=0}
+    simCache[key]=sv;cacheN++;return sv;
+  }
+  return{pop,byUser,sim,
+    predict(u,i){const mine=byUser[u]||{};let num=0,den=0;
+      for(const j in mine){if(j===i)continue;const sv=sim(i,j);
+        if(sv>0.05){num+=sv*mine[j];den+=sv}}
+      if(!den)return pop.predict(u,i);
+      const w=den/(den+0.3);
+      return clamp(w*(num/den)+(1-w)*pop.predict(u,i),1,5)},
+    neighbors(u,i){const mine=byUser[u]||{};let n=0;
+      for(const j in mine){if(j!==i&&sim(i,j)>0.05)n++}return n}};
+}
+function trainMF(train,params,seed){
+  const{factors,epochs,lr,reg}=params;const rnd=mulberry(seed||7);
+  const g=meanOf(train.map(r=>r.r));
+  const bu=dict(),bi=dict(),P=dict(),Q=dict();
+  const vec=()=>Array.from({length:factors},()=>(rnd()-0.5)*0.2);
+  train.forEach(r=>{if(!(r.u in P)){P[r.u]=vec();bu[r.u]=0}if(!(r.i in Q)){Q[r.i]=vec();bi[r.i]=0}});
+  const pop=buildPop(train);
+  const predictRaw=(u,i)=>{let s=g+(bu[u]||0)+(bi[i]||0);const p=P[u],q=Q[i];
+    if(p&&q)for(let k=0;k<factors;k++)s+=p[k]*q[k];return s};
+  const curve=[];
+  for(let e=0;e<epochs;e++){
+    const order=[...train];
+    for(let k=order.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
+    for(const r of order){
+      const err=r.r-predictRaw(r.u,r.i);
+      bu[r.u]+=lr*(err-reg*bu[r.u]);bi[r.i]+=lr*(err-reg*bi[r.i]);
+      const p=P[r.u],q=Q[r.i];
+      for(let k=0;k<factors;k++){const pk=p[k],qk=q[k];
+        p[k]+=lr*(err*qk-reg*pk);q[k]+=lr*(err*pk-reg*qk);}
+    }
+    let se=0;train.forEach(r=>{const d=r.r-predictRaw(r.u,r.i);se+=d*d});
+    curve.push(Math.sqrt(se/train.length));
+  }
+  return{globalMean:g,bu,bi,P,Q,factors,curve,
+    predict(u,i){if(!(u in P)||!(i in Q))return pop.predict(u,i);return clamp(predictRaw(u,i),1,5)}};
+}
+function evaluate(predict,test,train,pool){
+  let se=0,ae=0;test.forEach(r=>{const d=r.r-predict(r.u,r.i);se+=d*d;ae+=Math.abs(d)});
+  const trainByUser={};train.forEach(r=>{(trainByUser[r.u]??=new Set()).add(r.i)});
+  const trainItems=new Set(train.map(r=>r.i));
+  const liked={};test.forEach(r=>{if(r.r>=4&&trainItems.has(r.i))(liked[r.u]??=new Set()).add(r.i)});
+  let pSum=0,rSum=0,nUsers=0;
+  Object.keys(liked).slice(0,200).forEach(u=>{
+    const seen=trainByUser[u]||new Set();
+    const cand=pool.filter(i=>!seen.has(i)).map(i=>[i,predict(u,i)])
+      .sort((a,b)=>b[1]-a[1]).slice(0,5);
+    if(!cand.length)return;
+    const hits=cand.filter(([i])=>liked[u].has(i)).length;
+    pSum+=hits/Math.min(5,cand.length);rSum+=hits/liked[u].size;nUsers++;
+  });
+  return{rmse:Math.sqrt(se/test.length),mae:ae/test.length,
+    prec:nUsers?pSum/nUsers:null,rec:nUsers?rSum/nUsers:null,rankUsers:nUsers};
+}
+function numParam(id,def,min,max,isInt){
+  const el=$(id);let v=Number(el.value);
+  if(!isFinite(v)||el.value==="")v=def;
+  v=clamp(isInt?Math.round(v):v,min,max);el.value=v;return v;
+}
+function trainAll(){
+  if(!ratings.length){alert(t().needData);return}
+  if(ratings.length<10){alert(t().needMore);return}
+  const params={factors:numParam("#pFactors",12,2,64,true),
+    epochs:numParam("#pEpochs",60,5,500,true),
+    lr:numParam("#pLr",0.01,0.001,0.2,false),
+    reg:numParam("#pReg",0.02,0,1,false)};
+  const work=ratings.length*params.epochs*params.factors;
+  if(work>60000000){params.epochs=Math.max(5,Math.floor(60000000/(ratings.length*params.factors)));
+    $("#pEpochs").value=params.epochs;log(t().adapted(params.epochs))}
+  lastParams={...params};
+  const rnd=mulberry(1234);const shuffled=[...ratings];
+  for(let k=shuffled.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[shuffled[k],shuffled[j]]=[shuffled[j],shuffled[k]]}
+  const cut=Math.max(1,Math.floor(shuffled.length*0.8));
+  const train=shuffled.slice(0,cut),test=shuffled.slice(cut);
+  const g=meanOf(train.map(r=>r.r));
+  const trainItems=[...new Set(train.map(r=>r.i))];
+  let pool=trainItems,rankCapped=false;
+  if(trainItems.length>300){
+    const popTrain=buildPop(train);
+    const topPop=[...trainItems].sort((a,b)=>(popTrain.counts[b]||0)-(popTrain.counts[a]||0)).slice(0,300);
+    const likedItems=test.filter(r=>r.r>=4).map(r=>r.i);
+    pool=[...new Set([...topPop,...likedItems])];rankCapped=true;
+  }
+  const models=[
+    {key:"mean",predict:()=>g},
+    {key:"pop",predict:buildPop(train).predict},
+    {key:"cf",predict:buildCF(train).predict},
+    {key:"mf",predict:trainMF(train,params,7).predict}
+  ];
+  const rows=models.map(m=>({key:m.key,...evaluate(m.predict,test,train,pool)}));
+  evalResults={train:train.length,test:test.length,rows,rankCapped,
+    rankUsers:Math.max(...rows.map(r=>r.rankUsers))};
+  finalMF=trainMF(ratings,params,99);finalCF=buildCF(ratings);popStats=buildPop(ratings);
+  lossCurve=finalMF.curve;lastRecs=[];
+  const best=[...rows].sort((a,b)=>a.rmse-b.rmse)[0];
+  log(t().logTrain(modelName(best.key),fmt(best.rmse)));
+  renderAll();
+}
+const MODEL_KEYS={mean:"mMean",pop:"mPop",cf:"mCF",mf:"mMF"};
+function modelName(key){return t()[MODEL_KEYS[key]]}
+function recommend(){
+  if(!ratings.length){alert(t().needData);return}
+  if(!finalMF){trainAll();if(!finalMF)return}
+  const u=$("#recUser").value,model=$("#recModel").value,top=numParam("#recTop",5,1,20,true);
+  const mine=new Set(ratings.filter(r=>r.u===u).map(r=>r.i));
+  const cold=mine.size===0;
+  const predict=cold||model==="pop"?popStats.predict:model==="cf"?finalCF.predict:finalMF.predict;
+  lastRecs=items().filter(i=>!mine.has(i)).map(i=>({i,score:predict(u,i),
+    why:model==="cf"&&!cold?finalCF.neighbors(u,i):0}))
+    .sort((a,b)=>b.score-a.score).slice(0,top);
+  lastRecs.user=u;lastRecs.model=cold?"pop":model;lastRecs.cold=cold;lastRecs.ratedAll=lastRecs.length===0;
+  log(t().logRec(u,lastRecs.length));
+  renderRecs();
+}
+/* ===== Rendering ===== */
+const ICONS={
+users:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5.5a3.5 3.5 0 010 6M18.5 15.4c1.7.7 2.7 2.2 3 4.6"/></svg>',
+items:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#7c8cff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v14M17 5v14"/></svg>',
+star:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg>',
+mean:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ff4d5e" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-8M21 19H3"/></svg>',
+sparse:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><circle cx="5" cy="5" r="1.6" fill="#38e1c6"/><circle cx="15" cy="8" r="1.6"/><circle cx="8" cy="16" r="1.6"/><circle cx="19" cy="18" r="1.6" fill="#38e1c6"/><circle cx="19" cy="4" r="1.6"/></svg>',
+best:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#3ddc84"/></svg>'};
+function renderKpis(){
+  const U=users().length,I=items().length,N=ratings.length;
+  const sparsity=U&&I?(1-N/(U*I))*100:0;
+  const best=evalResults?Math.min(...evalResults.rows.map(r=>r.rmse)):null;
+  const cards=[
+    [ICONS.users,U,t().kUsers,"rgba(56,225,198,.35)"],
+    [ICONS.items,I,t().kItems,"rgba(124,140,255,.35)"],
+    [ICONS.star,N,t().kRatings,"rgba(255,179,71,.35)"],
+    [ICONS.mean,N?fmt(meanOf(ratings.map(r=>r.r)),2):"—",t().kMean,"rgba(255,77,94,.35)"],
+    [ICONS.sparse,N?fmt(sparsity,1)+"%":"—",t().kSparse,"rgba(56,225,198,.3)"],
+    [ICONS.best,best==null?"—":fmt(best),t().kBest,"rgba(61,220,132,.35)"]];
+  $("#kpis").innerHTML=cards.map(([ic,v,l,g],idx)=>
+    `<div class="card kpi" style="--glow:${g};animation-delay:${idx*70}ms">${ic}<b>${v}</b><span>${l}</span></div>`).join("");
+}
+function drawBars(canvas,labels,values,color){
+  const ctx=canvas.getContext("2d");const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(!values.length||Math.max(...values)===0){ctx.fillStyle="#a7b3d9";ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillText(lang==="ar"?"لا بيانات بعد":"No data yet",W/2,H/2);return}
+  const max=Math.max(...values),bw=W/(values.length*1.7),gap=(W-bw*values.length)/(values.length+1);
+  values.forEach((v,idx)=>{
+    const h=(H-70)*(v/max),x=gap+idx*(bw+gap),y=H-42-h;
+    const grad=ctx.createLinearGradient(0,y,0,H-42);grad.addColorStop(0,color);grad.addColorStop(1,"rgba(255,77,94,.55)");
+    ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,y,bw,h,9);ctx.fill();
+    ctx.fillStyle="#f2f5ff";ctx.font="bold 24px sans-serif";ctx.textAlign="center";ctx.fillText(v,x+bw/2,y-10);
+    ctx.fillStyle="#ffb347";ctx.font="24px sans-serif";ctx.fillText(labels[idx],x+bw/2,H-12);
+  });
+}
+function drawLine(canvas,values){
+  const ctx=canvas.getContext("2d");const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(values.length<2){ctx.fillStyle="#a7b3d9";ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillText(lang==="ar"?"درّب النموذج أولاً":"Train the model first",W/2,H/2);return}
+  const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*0.15||0.1;
+  const X=k=>70+k*(W-100)/(values.length-1),Y=v=>H-45-((v-(min-pad))/((max+pad)-(min-pad)))*(H-85);
+  ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=1;
+  ctx.fillStyle="#a7b3d9";ctx.font="20px sans-serif";ctx.textAlign="left";
+  [0,.5,1].forEach(f=>{const y=40+f*(H-85);ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(W-30,y);ctx.stroke();
+    const v=(max+pad)-f*((max+pad)-(min-pad));ctx.fillText(fmt(v,2),8,y+7)});
+  const grad=ctx.createLinearGradient(0,0,W,0);grad.addColorStop(0,"#38e1c6");grad.addColorStop(1,"#ff4d5e");
+  ctx.strokeStyle=grad;ctx.lineWidth=4;ctx.lineJoin="round";ctx.beginPath();
+  values.forEach((v,k)=>k?ctx.lineTo(X(k),Y(v)):ctx.moveTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle="#f2f5ff";ctx.font="bold 23px sans-serif";ctx.textAlign="left";
+  ctx.fillText(fmt(values[0],2),74,Y(values[0])-12);
+  ctx.textAlign="right";ctx.fillText(fmt(values[values.length-1],2),W-36,Y(values[values.length-1])-12);
+  ctx.fillStyle="#a7b3d9";ctx.font="21px sans-serif";ctx.textAlign="center";
+  ctx.fillText((lang==="ar"?"دورة 1 ← ":"epoch 1 → ")+values.length,W/2,H-12);
+}
+function renderEval(){
+  const box=$("#evalBox");
+  if(!evalResults){box.innerHTML=`<div class="empty">${ratings.length?t().noTrain:t().noData}</div>`;return}
+  const rows=evalResults.rows;const bestRmse=Math.min(...rows.map(r=>r.rmse));
+  const colors={mean:"#8b93b8",pop:"#ffb347",cf:"#38e1c6",mf:"#ff4d5e"};
+  box.innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>${t().model}</th><th>${t().rmse}</th><th>${t().mae}</th><th>${t().prec}</th><th>${t().rec5}</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${modelName(r.key)}</td><td class="${r.rmse===bestRmse?"best":""}">${fmt(r.rmse)}</td><td>${fmt(r.mae)}</td><td>${r.prec==null?"—":fmt(r.prec)}</td><td>${r.rec==null?"—":fmt(r.rec)}</td></tr>`).join("")}</tbody></table></div>
+  <div style="margin-top:14px">${rows.map(r=>`<div class="bar-row"><span>${modelName(r.key).split("(")[0]}</span><div class="bar-track"><div class="bar-fill" data-w="${(r.rmse/Math.max(...rows.map(x=>x.rmse)))*100}" style="width:0%;background:${colors[r.key]}"></div></div><b>${fmt(r.rmse)}</b></div>`).join("")}</div>
+  <p class="hint" style="margin-top:10px">${t().evalNote(evalResults.train,evalResults.test)}${t().fallbackNote}${t().rankNote(evalResults.rankUsers,evalResults.rankCapped)}</p>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$(".bar-fill").forEach(b=>b.style.width=b.dataset.w+"%")));
+}
+function starStr(score){const full=Math.round(clamp(score,0,5));return"★".repeat(full)+"☆".repeat(5-full)}
+function renderRecs(){
+  const box=$("#recBox");
+  if(!lastRecs.length){
+    const msg=!ratings.length?t().noData:lastRecs.ratedAll?t().ratedAll:finalMF?t().pressRec:t().noTrain;
+    box.innerHTML=`<div class="empty">${msg}</div>`;return}
+  box.innerHTML=(lastRecs.cold?`<p class="hint">⚠️ ${t().cold}</p>`:"")+
+   lastRecs.map((r,idx)=>`<div class="rec" style="animation-delay:${idx*80}ms"><div class="rank">${idx+1}</div>
+    <div class="grow"><b>${esc(titles[r.i]||r.i)}</b> <span class="pill">${esc(r.i)}</span>
+    <div class="stars">${starStr(r.score)}</div>
+    ${r.why?`<div class="hint" style="margin:2px 0 0">${t().because(r.why)}</div>`:""}</div>
+    <div class="score">${fmt(r.score,2)}<div class="hint" style="margin:0;font-weight:400">${t().predicted}</div></div></div>`).join("");
+}
+function renderUserOptions(){
+  const sel=$("#recUser");const prev=sel.value;
+  const us=users();const opts=us.includes("new_user")?us:[...us,"new_user"];
+  sel.innerHTML=opts.map(u=>`<option value="${esc(u)}">${esc(u)}${u==="new_user"?(lang==="ar"?" (مستخدم جديد) ★":" (new user) ★"):""}</option>`).join("");
+  if(opts.includes(prev))sel.value=prev;
+}
+function renderAll(){
+  renderKpis();renderEval();renderRecs();renderUserOptions();
+  const dist=[1,2,3,4,5].map(s=>ratings.filter(r=>Math.round(r.r)===s).length);
+  drawBars($("#distChart"),["1★","2★","3★","4★","5★"],dist,"#ffb347");
+  drawLine($("#lossChart"),lossCurve);
+}
+/* ===== Export ===== */
+function csvCell(v){let x=String(v??"");if(/^[=+\-@]/.test(x))x="'"+x;
+  return '"'+x.replace(/"/g,'""')+'"'}
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);log(t().logExport(name));
+}
+/* ===== i18n ===== */
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$("[data-i]").forEach(el=>{const k=el.dataset.i;if(t()[k])el.textContent=t()[k]});
+  $("#langBtn").textContent=lang==="ar"?"🌐 English":"🌐 العربية";
+  const icons={sampleBtn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l4-4m-4 4L8 11M4 21h16"/></svg>',
+   trainBtn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>',
+   recBtn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg>'};
+  const setBtn=(id,key,ic)=>{const el=$(id);el.innerHTML=(ic||"")+"<span>"+t()[key]+"</span>"};
+  setBtn("#sampleBtn","sample",icons.sampleBtn);setBtn("#clearBtn","clear");setBtn("#loadCsvBtn","loadCsv");
+  setBtn("#addBtn","add");setBtn("#trainBtn","train",icons.trainBtn);setBtn("#recBtn","recommend",icons.recBtn);
+  setBtn("#expDataBtn","expData");setBtn("#expModelBtn","expModel");setBtn("#expRecBtn","expRec");
+  $("#sabSend").textContent=t().send;$("#sabInput").placeholder=t().askPh;
+  $("#contact").innerHTML=t().contact;
+  $("#srcBadge").textContent=dataSource==="sample"?t().srcSample:t().srcUser;
+  document.title=lang==="ar"?"مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المبرمج مرتضى"
+    :"AI Recommender System Lab | مختبر أنظمة التوصية الذكية — Programmer Mortada";
+  const rm=$("#recModel"),rmv=rm.value;
+  rm.innerHTML=lang==="ar"
+    ?'<option value="mf">تحليل المصفوفات (Matrix Factorization)</option><option value="cf">تصفية تعاونية (Item-Item CF)</option><option value="pop">الشعبية (Popularity)</option>'
+    :'<option value="mf">Matrix Factorization</option><option value="cf">Item-Item CF</option><option value="pop">Popularity</option>';
+  rm.value=rmv;
+  $("#distChart").setAttribute("aria-label",lang==="ar"?"رسم توزيع التقييمات":"Rating distribution chart");
+  $("#lossChart").setAttribute("aria-label",lang==="ar"?"رسم منحنى تدريب تحليل المصفوفات":"Matrix factorization training curve");
+  $("#sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+  $("#sabInput").setAttribute("aria-label",t().askPh);
+  renderChips();renderAll();
+}
+/* ===== Events ===== */
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang()};
+$("#sampleBtn").onclick=()=>{ratings=sampleData();dataSource="sample";invalidate();log(t().logSample(ratings.length));renderAll()};
+$("#clearBtn").onclick=()=>{ratings=[];titles=dict();invalidate();$("#csvText").value="";log(t().logClear);renderAll()};
+$("#loadCsvBtn").onclick=()=>{const{rows,bad,newTitles}=parseCSV($("#csvText").value);
+  if(rows.length){ratings=rows;titles=newTitles;dataSource="user";invalidate()}
+  else alert(t().csvNone);
+  log(t().logCsv(rows.length,bad));renderAll()};
+$("#csvFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>5*1024*1024){alert(t().fileBig);return}
+  f.text().then(txt=>{$("#csvText").value=txt;$("#loadCsvBtn").click()})
+    .catch(()=>alert(t().fileErr))};
+$("#uploadLabel").addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#csvFile").click()}});
+$("#addBtn").onclick=()=>{
+  const u=$("#addUser").value.trim(),i=$("#addItem").value.trim(),r=parseFloat($("#addRating").value);
+  if(!u||!i){alert(t().emptyAdd);return}
+  ratings=ratings.filter(x=>!(x.u===u&&x.i===i));ratings.push({u,i,r});
+  dataSource="user";invalidate();
+  log(t().logAdd(u,i,r));renderAll()};
+$("#trainBtn").onclick=trainAll;
+$("#recBtn").onclick=recommend;
+$("#expDataBtn").onclick=()=>{if(!ratings.length)return alert(t().needData);
+  download("ratings.csv","\uFEFFuser_id,item_id,rating,item_title\n"+ratings.map(r=>[r.u,r.i,r.r,titles[r.i]||""].map(csvCell).join(",")).join("\n"),"text/csv")};
+$("#expModelBtn").onclick=()=>{if(!finalMF)return alert(t().noModelYet);
+  download("recommender-model.json",JSON.stringify({note:"Final matrix-factorization model trained on all ratings",params:lastParams,globalMean:finalMF.globalMean,factors:finalMF.factors,
+    userBias:finalMF.bu,itemBias:finalMF.bi,userFactors:finalMF.P,itemFactors:finalMF.Q,titles},null,2),"application/json")};
+$("#expRecBtn").onclick=()=>{if(!lastRecs.length)return alert(t().noRecYet);
+  download("recommendations.csv","\uFEFFuser_id,item_id,item_title,predicted_rating,model\n"+
+    lastRecs.map(r=>[lastRecs.user,r.i,titles[r.i]||"",fmt(r.score,4),lastRecs.model].map(csvCell).join(",")).join("\n"),"text/csv")};
+/* ===== Sabouna assistant ===== */
+const sabHistory=[];
+function sabSay(text,me){
+  const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;
+  $("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d;
+}
+function renderChips(){
+  const chips=lang==="ar"?["ما هذا المشروع؟","كيف أدرّب النماذج؟","ماذا تعني مؤشراتي؟","ما أفضل نموذج عندي؟"]:
+    ["What is this project?","How do I train the models?","What do my metrics mean?","Which model is best here?"];
+  $("#sabChips").innerHTML=chips.map(c=>`<button class="chip">${c}</button>`).join("");
+  $$("#sabChips .chip").forEach(b=>b.onclick=()=>askSabouna(b.textContent));
+}
+function localAnswer(q){
+  const s=q.toLowerCase();const ar=lang==="ar";
+  const U=users().length,I=items().length,N=ratings.length;
+  if(/مؤشر|بياناتي|metrics|my data|how many|كم عدد|كم مستخدم|كم عنصر|كم تقييم/.test(s)){
+    if(!N)return ar?"لا توجد بيانات بعد. حمّل عينة الأفلام أو الصق CSV وسأحسب مؤشراتك فوراً.":"No data yet. Load the sample or paste a CSV and I will compute your metrics instantly.";
+    const best=evalResults?[...evalResults.rows].sort((a,b)=>a.rmse-b.rmse)[0]:null;
+    return ar?`بياناتك الحالية: ${U} مستخدماً، ${I} عنصراً، ${N} تقييماً، متوسط ${fmt(meanOf(ratings.map(r=>r.r)),2)}، وتفرّق مصفوفة ${fmt((1-N/(U*I))*100,1)}%.`+(best?` أفضل نموذج على الاختبار: ${modelName(best.key)} بـ RMSE=${fmt(best.rmse)}.`:" لم تدرّب النماذج بعد.")
+      :`Your current data: ${U} users, ${I} items, ${N} ratings, mean ${fmt(meanOf(ratings.map(r=>r.r)),2)}, sparsity ${fmt((1-N/(U*I))*100,1)}%.`+(best?` Best test model: ${modelName(best.key)} with RMSE=${fmt(best.rmse)}.`:" Models are not trained yet.");
+  }
+  if(/أفضل نموذج|افضل نموذج|best model|which model/.test(s)){
+    if(!evalResults)return ar?"درّب النماذج أولاً بزر «درّب وقارن النماذج» وسأخبرك بالأفضل من نتائج الاختبار الحقيقية.":"Train the models first with “Train & compare models” and I will tell you the best from the real test results.";
+    const sorted=[...evalResults.rows].sort((a,b)=>a.rmse-b.rmse);
+    return ar?`الأفضل على بيانات الاختبار المحتجزة: ${modelName(sorted[0].key)} (RMSE=${fmt(sorted[0].rmse)}، MAE=${fmt(sorted[0].mae)})، يليه ${modelName(sorted[1].key)} (RMSE=${fmt(sorted[1].rmse)}).`
+      :`Best on the held-out test set: ${modelName(sorted[0].key)} (RMSE=${fmt(sorted[0].rmse)}, MAE=${fmt(sorted[0].mae)}), then ${modelName(sorted[1].key)} (RMSE=${fmt(sorted[1].rmse)}).`;
+  }
+  if(/أدرّب|ادرب|train|how.*use|كيف أستخدم|كيف استخدم/.test(s))
+    return ar?"خطوات الاستخدام: 1) حمّل عينة الأفلام أو الصق CSV بصيغة user_id,item_id,rating. 2) اضبط العوامل الكامنة والدورات إن أردت. 3) اضغط «درّب وقارن النماذج» لترى RMSE/MAE على اختبار محتجَز. 4) اختر مستخدماً ونموذجاً واضغط «اعرض التوصيات». 5) صدّر البيانات أو النموذج أو التوصيات."
+      :"How to use: 1) Load the sample movies or paste a CSV (user_id,item_id,rating). 2) Optionally tune latent factors and epochs. 3) Press “Train & compare models” to see RMSE/MAE on held-out data. 4) Pick a user and model, press “Show recommendations”. 5) Export data, model, or recommendations.";
+  if(/صدّر|اصدّر|تصدير|export|download/.test(s))
+    return ar?"من قسم «التصدير وسجل الأحداث»: صدّر البيانات CSV، أو النموذج المدرّب JSON (عوامل كامنة وانحيازات ومعاملات)، أو آخر توصيات CSV. النموذج والتوصيات يحتاجان تدريباً وتوليد توصيات أولاً."
+      :"In the Export section: export the data CSV, the trained model JSON (latent factors, biases, parameters), or the latest recommendations CSV. Model and recommendations need training and generating recommendations first.";
+  if(/csv|ارفع|رفع ملف|upload/.test(s))
+    return ar?"الصق CSV في مربع النص أو ارفع ملفاً بصيغة user_id,item_id,rating,item_title (العنوان اختياري ويقبل الفواصل داخل علامات اقتباس). تُستبدل البيانات الحالية وعناوينها بالكامل، وكل الحساب محلي."
+      :"Paste a CSV or upload a file with user_id,item_id,rating,item_title (title optional, quoted commas supported). Current data and titles are fully replaced, and all computation is local.";
+  if(/تفرّق|تفرق|sparsity/.test(s))
+    return ar?"تفرّق المصفوفة هو نسبة خلايا مصفوفة المستخدم×العنصر الفارغة (غير المقيّمة). كلما ارتفع، قلّت الإشارة لكل مستخدم وعنصر وصعُبت التوصية الدقيقة — وهو حال أنظمة التوصية الحقيقية غالباً."
+      :"Matrix sparsity is the share of empty user×item cells (unrated pairs). Higher sparsity means less signal per user and item and harder accurate recommendation — typical of real recommender systems.";
+  if(/توصي|recommend/.test(s)&&!/ما هذا|what is/.test(s))
+    return ar?"اختر مستخدماً ونموذجاً في قسم «توصيات لمستخدم» واضغط «اعرض التوصيات»: نتنبأ بتقييمه لكل عنصر لم يقيّمه ونعرض الأعلى درجة. جرّب new_user لترى البداية الباردة الصريحة."
+      :"Pick a user and model in the Recommendations section and press “Show recommendations”: we predict their rating for every unrated item and show the highest. Try new_user to see the honest cold start.";
+  if(/rmse|mae|precision|دقة|خطأ/.test(s))
+    return ar?"RMSE وMAE يقيسان خطأ التنبؤ بالتقييم (الأقل أفضل؛ MAE متوسط الخطأ المطلق، وRMSE يعاقب الأخطاء الكبيرة أكثر). Precision@5 هي نسبة التوصيات الخمس الأولى التي أحبّها المستخدم فعلاً (تقييم ≥4) في بيانات الاختبار. كلها محسوبة على 20% محتجزة لم يرها النموذج."
+      :"RMSE and MAE measure rating prediction error (lower is better; MAE is mean absolute error, RMSE punishes large errors more). Precision@5 is the share of the top-5 recommendations the user truly liked (rating ≥4) in the test set. All are computed on a held-out 20% the model never saw.";
+  if(/matrix|مصفوف|عامل|factor|cf|تصفية|collaborative|نموذج|model/.test(s))
+    return ar?"عندك 4 نماذج حقيقية: متوسط عام كخط أساس، شعبية (متوسط عنصر مُنكمش نحو المتوسط العام)، تصفية تعاونية بين العناصر بتشابه جيب التمام المعدّل، وتحليل مصفوفات بـ SGD يتعلم عوامل كامنة وانحيازات لكل مستخدم وعنصر. قارنها في جدول التقييم على بيانات لم ترها."
+      :"You have 4 real models: global-mean baseline, popularity (item mean shrunk toward the global mean), item-item collaborative filtering with adjusted cosine similarity, and matrix factorization trained by SGD learning latent factors and biases per user and item. Compare them in the evaluation table on unseen data.";
+  if(/cold|بارد|مستخدم جديد|new user/.test(s))
+    return ar?"البداية الباردة: مستخدم بلا أي تقييم لا توجد له إشارة شخصية، فلا يمكن تخصيص حقيقي. جرّب new_user في قائمة التوصيات: نعرض الأكثر شعبية ونقول ذلك بصراحة. أضف له تقييمات من قسم «أضف تقييماً» ثم أعد التدريب ليصبح التخصيص حقيقياً."
+      :"Cold start: a user with no ratings has no personal signal, so true personalization is impossible. Try new_user in the recommendations list: we show popularity and say so honestly. Add ratings for them, retrain, and personalization becomes real.";
+  if(/ما هذا|what is|مشروع|project|صابونة|sabouna|من صنع|who made|المبرمج/.test(s))
+    return ar?"أنا صابونة AI، مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع مختبر أنظمة توصية ذكية: تدرّب نماذج توصية حقيقية (تحليل مصفوفات وتصفية تعاونية) على بيانات تقييمات في متصفحك، وتقيّمها بصدق على بيانات محتجزة، وتولّد توصيات لكل مستخدم — مثل أنظمة Netflix وSpotify لكن بالعربية وبشفافية كاملة."
+      :"I am Sabouna AI, the assistant of this project built by Programmer Mortada. This is an AI recommender system lab: train real recommender models (matrix factorization and collaborative filtering) on rating data in your browser, evaluate them honestly on held-out data, and generate per-user recommendations — like Netflix and Spotify systems, in Arabic and fully transparent.";
+  return null;
+}
+async function askSabouna(q){
+  q=(q||"").trim();if(!q)return;
+  sabSay(q,true);$("#sabInput").value="";
+  const local=localAnswer(q);
+  if(local){sabSay(local);return} /* local Q&A never leaves the device */
+  const typing=sabSay(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");typing.classList.add("typing");
+  $("#sabSend").disabled=true;
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"AI Recommender System Lab",lang,history:sabHistory.slice(-10)})});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>({}));
+    typing.remove();
+    $("#sabSend").disabled=false;
+    if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+    else sabSay(data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now. Project and data questions I answer locally instantly."));
+  }catch(e){typing.remove();
+    $("#sabSend").disabled=false;
+    sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً.":"Sorry, I could not reach Sabouna's general service right now. Project and data questions I answer locally instantly.")}
+}
+$("#sabBtn").onclick=()=>{const p=$("#sabPanel");p.hidden=!p.hidden;
+  $("#sabBtn").setAttribute("aria-expanded",String(!p.hidden));
+  if(!p.hidden){p.classList.remove("open");void p.offsetWidth;p.classList.add("open");
+    setTimeout(()=>$("#sabInput").focus(),60);
+    if(!$("#sabMsgs").children.length)sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن المشروع، أو كيف تدرّب النماذج، أو عن مؤشرات بياناتك الحالية.":"Hi! I am Sabouna AI 🔴 Ask me about the project, how to train the models, or your current data metrics.")}};
+$("#sabClose").onclick=()=>{$("#sabPanel").hidden=true;
+  $("#sabBtn").setAttribute("aria-expanded","false");$("#sabBtn").focus()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sabPanel").hidden)$("#sabClose").click()});
+$("#sabSend").onclick=()=>askSabouna($("#sabInput").value);
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna(e.target.value)});
+/* Eyes follow pointer/touch */
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+function moveEyes(x,y){if(reducedMotion.matches)return;
+  const b=$("#sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  const ang=Math.atan2(y-cy,x-cx),d=Math.min(4,Math.hypot(x-cx,y-cy)/40);
+  $$(".pupil").forEach(p=>p.style.transform=`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px)`);
+}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+/* Init: load sample so dashboard is alive immediately */
+ratings=sampleData();log(t().logSample(ratings.length));
+applyLang();
+</script>
+</body>
+</html>
