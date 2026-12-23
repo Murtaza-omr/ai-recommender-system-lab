@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المبرمج مرتضى</title>
-<meta name="description" content="Train real recommender models in your browser: matrix factorization, item-item collaborative filtering, popularity baseline, honest holdout evaluation. By Programmer Mortada.">
+<title>مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المطور مرتضى</title>
+<meta name="description" content="Train real recommender models in your browser: matrix factorization, item-item collaborative filtering, popularity baseline, honest holdout evaluation. By Developer Mortada.">
 <style>
 :root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f5ff;--mut:#a7b3d9;--acc:#ff4d5e;--acc2:#ffb347;--acc3:#38e1c6;--acc4:#7c8cff;--good:#3ddc84;--bad:#ff6b6b;--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -239,7 +239,7 @@ fileBig:"الملف أكبر من 5MB؛ قسّمه أو قلّل الصفوف.",
 rankNote:(u,cap)=>cap?` التقييم الترتيبي على ${u} مستخدماً كحد أقصى ومجموعة مرشحين محدودة (الأكثر شعبية + المحبوبة) لحماية الأداء مع الكتالوجات الكبيرة.`:"",
 fallbackNote:" عند غياب مستخدم/عنصر عن جزء التدريب تسقط النماذج إلى الشعبية/المتوسط بصراحة.",
 adapted:(e)=>`خُفّضت الدورات إلى ${e} لحماية الأداء مع حجم بياناتك.`,
-contact:`<b>المبرمج مرتضى / Programmer Mortada</b><br>إنستغرام: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · هاتف: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`},
+contact:`<b>المطور مرتضى / Developer Mortada</b><br>إنستغرام: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · هاتف: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`},
 en:{field:"AI Engineering",title:"AI Recommender System Lab",subtitle:"Train real recommender models in your browser: matrix factorization and item-item collaborative filtering, with honest holdout evaluation — like Netflix and Spotify systems, in Arabic and English.",
 dataH:"Data",dataHint:"Load the sample movie ratings, or paste/upload a CSV with user_id,item_id,rating (optional item_title). Everything is computed locally in your browser; your data is never sent to a server.",pasteL:"Paste CSV",uploadL:"Upload CSV file",
 addH:"Add your own rating",userL:"User",itemL:"Item",ratingL:"Rating 1–5",
@@ -270,7 +270,7 @@ fileBig:"File is larger than 5MB; split it or reduce rows.",fileErr:"Could not r
 rankNote:(u,cap)=>cap?` Ranking metrics use at most ${u} users and a capped candidate pool (most popular + liked) to protect performance on large catalogs.`:"",
 fallbackNote:" When a user/item is absent from the train split, models honestly fall back to popularity/mean.",
 adapted:(e)=>`Epochs reduced to ${e} to protect performance with your data size.`,
-contact:`<b>Programmer Mortada / المبرمج مرتضى</b><br>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · Phone: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`}
+contact:`<b>Developer Mortada / المطور مرتضى</b><br>Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> · Phone: <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a>`}
 };
 const t=()=>T[lang];
 /* ===== State ===== */
@@ -589,8 +589,8 @@ function applyLang(){
   $("#sabSend").textContent=t().send;$("#sabInput").placeholder=t().askPh;
   $("#contact").innerHTML=t().contact;
   $("#srcBadge").textContent=dataSource==="sample"?t().srcSample:t().srcUser;
-  document.title=lang==="ar"?"مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المبرمج مرتضى"
-    :"AI Recommender System Lab | مختبر أنظمة التوصية الذكية — Programmer Mortada";
+  document.title=lang==="ar"?"مختبر أنظمة التوصية الذكية | AI Recommender System Lab — المطور مرتضى"
+    :"AI Recommender System Lab | مختبر أنظمة التوصية الذكية — Developer Mortada";
   const rm=$("#recModel"),rmv=rm.value;
   rm.innerHTML=lang==="ar"
     ?'<option value="mf">تحليل المصفوفات (Matrix Factorization)</option><option value="cf">تصفية تعاونية (Item-Item CF)</option><option value="pop">الشعبية (Popularity)</option>'
@@ -684,8 +684,8 @@ function localAnswer(q){
     return ar?"البداية الباردة: مستخدم بلا أي تقييم لا توجد له إشارة شخصية، فلا يمكن تخصيص حقيقي. جرّب new_user في قائمة التوصيات: نعرض الأكثر شعبية ونقول ذلك بصراحة. أضف له تقييمات من قسم «أضف تقييماً» ثم أعد التدريب ليصبح التخصيص حقيقياً."
       :"Cold start: a user with no ratings has no personal signal, so true personalization is impossible. Try new_user in the recommendations list: we show popularity and say so honestly. Add ratings for them, retrain, and personalization becomes real.";
   if(/ما هذا|what is|مشروع|project|صابونة|sabouna|من صنع|who made|المبرمج/.test(s))
-    return ar?"أنا صابونة AI، مساعد هذا المشروع الذي صنعه المبرمج مرتضى. المشروع مختبر أنظمة توصية ذكية: تدرّب نماذج توصية حقيقية (تحليل مصفوفات وتصفية تعاونية) على بيانات تقييمات في متصفحك، وتقيّمها بصدق على بيانات محتجزة، وتولّد توصيات لكل مستخدم — مثل أنظمة Netflix وSpotify لكن بالعربية وبشفافية كاملة."
-      :"I am Sabouna AI, the assistant of this project built by Programmer Mortada. This is an AI recommender system lab: train real recommender models (matrix factorization and collaborative filtering) on rating data in your browser, evaluate them honestly on held-out data, and generate per-user recommendations — like Netflix and Spotify systems, in Arabic and fully transparent.";
+    return ar?"أنا صابونة AI، مساعد هذا المشروع الذي صنعه المطور مرتضى. المشروع مختبر أنظمة توصية ذكية: تدرّب نماذج توصية حقيقية (تحليل مصفوفات وتصفية تعاونية) على بيانات تقييمات في متصفحك، وتقيّمها بصدق على بيانات محتجزة، وتولّد توصيات لكل مستخدم — مثل أنظمة Netflix وSpotify لكن بالعربية وبشفافية كاملة."
+      :"I am Sabouna AI, the assistant of this project built by Developer Mortada. This is an AI recommender system lab: train real recommender models (matrix factorization and collaborative filtering) on rating data in your browser, evaluate them honestly on held-out data, and generate per-user recommendations — like Netflix and Spotify systems, in Arabic and fully transparent.";
   return null;
 }
 async function askSabouna(q){

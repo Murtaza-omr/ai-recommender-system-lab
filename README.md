@@ -1,6 +1,6 @@
 # مختبر أنظمة التوصية الذكية | AI Recommender System Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
+**المطور مرتضى / Developer Mortada** — هندسة ذكاء اصطناعي | AI Engineering
 
 🔗 المعاينة الحية / Live preview: https://murtaza-omr.github.io/ai-recommender-system-lab/
 📦 المستودع / Repository: https://github.com/Murtaza-omr/ai-recommender-system-lab
@@ -55,4 +55,4 @@ A real recommender-systems lab that runs entirely in your browser, like Netflix 
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 - Platform: https://murtaza-omr.github.io/
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
